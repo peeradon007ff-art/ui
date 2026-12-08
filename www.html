@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>ร้านหนังสือบ้านตาก</title>
+<meta name="claude:search" content="ระบบยืมคืนหนังสือห้องสมุด 6 หน้า ได้แก่ สมัครสมาชิก เข้าสู่ระบบ หน้าหลักค้นหาหนังสือ ยืม คืน และประวัติการยืม ใช้สีหลัก 60% สีรอง 30% สีเน้น 10% สัดส่วนทองคำ และ Poka-yoke ป้องกันการกรอกผิด หน้าตาเหมือนระบบห้องสมุดมหาวิทยาลัย">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600;700&display=swap">
+<style>
+:root{
+  --main:#FFFFFF; --card:#FFFFFF; --text:#000000; --muted:#4A4A4A; --line:#CFCFCF;
+  --side:#F1F1F1; --side-text:#000000; --side-act:#DEDEDE;
+  --accent:#F2B134; --accent-text:#000000; --ok:#1E7A55; --bad:#B3402F;
+  --s1:8px; --s2:13px; --s3:21px; --s4:34px; --s5:55px;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media not all{:root:not([data-theme="light"]){
+  --main:#0E1A1D; --card:#16272B; --text:#E3EEEC; --muted:#93A8AB; --line:#27403F;
+  --side:#0A2329; --side-act:#14414A; --ok:#4FC08D; --bad:#E27C6B;}}
+:root[data-theme="none"]{
+  --main:#0E1A1D; --card:#16272B; --text:#E3EEEC; --muted:#93A8AB; --line:#27403F;
+  --side:#0A2329; --side-act:#14414A; --ok:#4FC08D; --bad:#E27C6B;}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--main);color:var(--text);font-family:"IBM Plex Sans Thai",sans-serif;font-size:16px;line-height:1.6}
+.app{display:grid;grid-template-columns:1fr 2.618fr;min-height:100vh}
+aside{background:var(--side);color:var(--side-text);border-right:1px solid var(--line);padding:var(--s4) var(--s3);display:flex;flex-direction:column;gap:var(--s3)}
+aside h1{font-size:21px;margin:0;line-height:1.3}
+aside p{margin:0;font-size:13px;opacity:.85}
+nav{display:flex;flex-direction:column;gap:var(--s1)}
+nav a,.out{cursor:pointer;padding:var(--s2) var(--s3);border-radius:8px;color:var(--side-text);text-decoration:none;font:inherit;background:none;border:0;text-align:left}
+nav a[aria-current="page"]{background:var(--side-act);font-weight:600}
+.out{margin-top:auto;border:1px solid var(--side-act);text-align:center;font-size:13px}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+main{padding:var(--s4);display:grid;gap:var(--s4);align-content:start}
+h2{font-size:34px;margin:0;line-height:1.25}
+h3{font-size:21px;margin:0 0 var(--s2)}
+.lead{margin:0;color:var(--muted)}
+section,.stat{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:var(--s3)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s2)}
+.stat b{display:block;font-size:34px;line-height:1.2}
+.stat span{font-size:13px;color:var(--muted)}
+.two{display:grid;grid-template-columns:1fr 1.618fr;gap:var(--s4)}
+label{display:block;font-size:13px;color:var(--muted);margin:var(--s2) 0 5px}
+input,select{width:100%;font:inherit;padding:var(--s2);border:1px solid var(--line);border-radius:8px;background:var(--main);color:var(--text)}
+input[type=checkbox]{width:auto}
+.chk{display:flex;gap:var(--s1);align-items:center;margin-top:var(--s2);font-size:13px;color:var(--muted)}
+.msg{font-size:13px;min-height:21px;margin-top:5px}
+.ok{color:var(--text)} .bad{color:var(--text);font-weight:700}
+.primary{display:block;width:100%;margin-top:var(--s3);padding:var(--s2);border:0;border-radius:8px;background:#000;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.primary[disabled]{background:#E3E3E3;color:#777;cursor:not-allowed}
+.summary{margin-top:var(--s3);padding:var(--s2);border-radius:8px;border:1px dashed var(--line);font-size:13px;color:var(--muted)}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;align-items:center;justify-content:space-between;gap:var(--s2);padding:var(--s2) 0;border-bottom:1px solid var(--line)}
+li:last-child{border:0}
+li small{display:block;color:var(--muted);font-size:13px}
+.tag{font-size:13px;padding:2px var(--s1);border-radius:99px;border:1px solid var(--line);white-space:nowrap}
+.tag.in{color:var(--text);border-color:var(--text)} .tag.out{color:var(--muted);background:var(--side)} .tag.late{background:#000;color:#fff;border-color:#000;font-weight:600}
+.ret{cursor:pointer;font:inherit;font-size:13px;font-weight:600;padding:5px var(--s2);border-radius:8px;border:1px solid var(--side);background:none;color:var(--text)}
+.ret:hover{background:var(--side);color:var(--side-text)}
+.login{min-height:100vh;display:grid;grid-template-columns:1fr 1.618fr}
+.login .brand{background:var(--side);border-right:1px solid var(--line);color:var(--side-text);padding:var(--s5) var(--s4);display:flex;flex-direction:column;justify-content:flex-end;gap:var(--s2)}
+.login .brand h1{font-size:34px;margin:0;line-height:1.25}
+.login .brand p{margin:0;opacity:.85}
+.login .form{display:grid;place-items:center;padding:var(--s4)}
+.login .form section{width:100%;max-width:377px}
+table{width:100%;border-collapse:collapse;font-size:16px}
+th,td{text-align:left;padding:var(--s2) var(--s1);border-bottom:1px solid var(--line)}
+th{font-size:13px;color:var(--muted);font-weight:600}
+.toast{position:fixed;left:50%;bottom:calc(var(--s3) + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--side);color:var(--side-text);padding:var(--s2) var(--s3);border-radius:8px;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.show{opacity:1}
+@media(max-width:820px){.app,.login,.two{grid-template-columns:1fr}aside{padding:var(--s3)}nav{flex-direction:row;flex-wrap:wrap}.out{margin-top:0}.login .brand{padding:var(--s4) var(--s3)}main{padding:var(--s3)}.stats{grid-template-columns:1fr}h2{font-size:26px}}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+const DAY=864e5, MAX=3, LOAN=7;
+let prefill="";
+const members={"65010001":"สมชาย ใจดี","65010002":"สุดา รักเรียน","65010003":"ภูมิ วงศ์ไทย"};
+const pins={"65010001":"1234","65010002":"1234","65010003":"1234"};
+const fmt=d=>new Date(d).toLocaleDateString("th-TH",{day:"numeric",month:"short",year:"numeric"});
+const books=[
+ {id:"B01",title:"การออกแบบ UI/UX เบื้องต้น",au:"ธนา สุขใจ",by:null,due:null},
+ {id:"B02",title:"HTML และ CSS ฉบับมือใหม่",au:"พิมพ์ชนก ศรีสุข",by:null,due:null},
+ {id:"B03",title:"หลักการออกแบบที่เป็นมิตรกับผู้ใช้",au:"วีระ แก้วมณี",by:"65010002",due:Date.now()-3*DAY},
+ {id:"B04",title:"สีและองค์ประกอบในงานดิจิทัล",au:"อรอุมา ทองดี",by:null,due:null},
+ {id:"B05",title:"Poka-yoke ในงานซอฟต์แวร์",au:"กิตติ ชัยมงคล",by:"65010001",due:Date.now()+4*DAY},
+ {id:"B06",title:"สัดส่วนทองคำในงานออกแบบ",au:"นภา รัตนวงศ์",by:null,due:null},
+ {id:"B07",title:"พื้นฐานการเขียนโปรแกรมเว็บ",au:"ปกรณ์ เจริญสุข",by:null,due:null}
+];
+const log=[
+ {m:"65010001",t:Date.now()-2*DAY,k:"ยืม",b:"Poka-yoke ในงานซอฟต์แวร์"},
+ {m:"65010001",t:Date.now()-9*DAY,k:"คืน",b:"HTML และ CSS ฉบับมือใหม่"},
+ {m:"65010001",t:Date.now()-16*DAY,k:"ยืม",b:"HTML และ CSS ฉบับมือใหม่"},
+ {m:"65010002",t:Date.now()-10*DAY,k:"ยืม",b:"หลักการออกแบบที่เป็นมิตรกับผู้ใช้"}
+];
+let me=null, q="", onlyFree=false, pick="";
+const loansOf=m=>books.filter(b=>b.by===m);
+const isLate=b=>b.due<Date.now();
+const toast=t=>{const e=document.getElementById("toast");e.textContent=t;e.classList.add("show");setTimeout(()=>e.classList.remove("show"),2400)};
+const tag=b=>!b.by?'<span class="tag in">ว่าง</span>':isLate(b)?'<span class="tag late">เกินกำหนด</span>':'<span class="tag out">ถูกยืม</span>';
+const nav=[["home","หน้าหลัก"],["borrow","ยืมหนังสือ"],["return","คืนหนังสือ"],["history","ประวัติการยืม"]];
+const route=()=>{const h=location.hash.slice(1);return nav.some(n=>n[0]===h)||h==="register"?h:"login"};
+
+function shell(cur,body){
+  return `<div class="app"><aside><h1>ห้องสมุดคณะ</h1><p>${members[me]}<br>รหัส ${me}</p>
+  <nav aria-label="เมนูหลัก">${nav.map(n=>`<a href="#${n[0]}"${n[0]===cur?' aria-current="page"':""}>${n[1]}</a>`).join("")}</nav>
+  <button class="out" id="logout">ออกจากระบบ</button></aside><main>${body}</main></div>`;
+}
+
+function pgLogin(){
+  return `<div class="login"><div class="brand"><h1>ยืมคืนหนังสือ<br>ได้ในไม่กี่คลิก</h1><p>ยืมได้คนละ ${MAX} เล่ม ครั้งละ ${LOAN} วัน</p></div>
+  <div class="form"><section><h3>เข้าสู่ระบบ</h3>
+  <label for="mid">รหัสสมาชิก (ตัวเลข 8 หลัก)</label>
+  <input id="mid" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="65010001" value="${prefill}">
+  <label for="pin">รหัส PIN (4 หลัก)</label>
+  <input id="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="1234">
+  <div class="msg" id="lmsg">ตัวอย่าง: 65010001 / 1234</div>
+  <button class="primary" id="enter" disabled>เข้าสู่ระบบ</button>
+  <p class="msg">ยังไม่มีบัญชี? <a href="#register" style="color:var(--text);font-weight:600">สมัครสมาชิก</a></p></section></div></div>`;
+}
+
+function pgRegister(){
+  return `<div class="login"><div class="brand"><h1>สมัครสมาชิก<br>ก่อนยืมหนังสือ</h1><p>ใช้รหัสนักศึกษา 8 หลักเป็นรหัสสมาชิก</p></div>
+  <div class="form"><section><h3>สมัครสมาชิก</h3>
+  <label for="rname">ชื่อ-นามสกุล</label><input id="rname" autocomplete="off" placeholder="สมหญิง ใจงาม">
+  <label for="rid">รหัสสมาชิก (ตัวเลข 8 หลัก)</label><input id="rid" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="65010004">
+  <label for="rp1">ตั้ง PIN (4 หลัก)</label><input id="rp1" type="password" inputmode="numeric" maxlength="4" autocomplete="off">
+  <label for="rp2">ยืนยัน PIN อีกครั้ง</label><input id="rp2" type="password" inputmode="numeric" maxlength="4" autocomplete="off">
+  <div class="msg" id="rmsg"></div>
+  <button class="primary" id="reg" disabled>สมัครสมาชิก</button>
+  <p class="msg">มีบัญชีแล้ว? <a href="#login" style="color:var(--text);font-weight:600">เข้าสู่ระบบ</a></p></section></div></div>`;
+}
+
+function pgHome(){
+  const l=loansOf(me), late=l.filter(isLate).length;
+  const soon=l.filter(b=>!isLate(b)&&b.due-Date.now()<2*DAY).length;
+  const list=books.filter(b=>(!onlyFree||!b.by)&&(b.title+b.au).toLowerCase().includes(q.toLowerCase()));
+  return shell("home",`<div><h2>สวัสดี ${members[me].split(" ")[0]}</h2><p class="lead">ค้นหาหนังสือที่ต้องการ แล้วไปที่เมนูยืมหนังสือ</p></div>
+  <div class="stats"><div class="stat"><b>${l.length}/${MAX}</b><span>เล่มที่ยืมอยู่</span></div>
+  <div class="stat"><b>${soon}</b><span>ใกล้ครบกำหนดใน 2 วัน</span></div>
+  <div class="stat"><b class="${late?"bad":""}">${late}</b><span>เกินกำหนด</span></div></div>
+  <section><h3>ค้นหาหนังสือ</h3>
+  <label for="q">ชื่อหนังสือหรือผู้แต่ง</label><input id="q" value="${q}" placeholder="เช่น HTML">
+  <label class="chk"><input type="checkbox" id="free"${onlyFree?" checked":""}>แสดงเฉพาะเล่มที่ว่าง</label>
+  <ul id="res">${resList(list)}</ul></section>`);
+}
+const resList=l=>l.length?l.map(b=>`<li><div>${b.title}<small>${b.au}${b.by?" · คืนภายใน "+fmt(b.due):""}</small></div>${tag(b)}</li>`).join(""):'<li><small>ไม่พบหนังสือ ลองใช้คำอื่น</small></li>';
+
+function borrowState(){
+  const l=loansOf(me);
+  if(l.length>=MAX)return"ยืมครบ "+MAX+" เล่มแล้ว คืนก่อนจึงยืมเพิ่มได้";
+  if(l.some(isLate))return"มีหนังสือเกินกำหนด คืนก่อนจึงยืมเพิ่มได้";
+  return"";
+}
+function pgBorrow(){
+  const free=books.filter(b=>!b.by), block=borrowState();
+  const b=books.find(x=>x.id===pick);
+  return shell("borrow",`<div><h2>ยืมหนังสือ</h2><p class="lead">เลือกจากเล่มที่ว่างเท่านั้น</p></div>
+  <section><label for="book">หนังสือ</label>
+  <select id="book"${block||!free.length?" disabled":""}><option value="">— เลือกหนังสือ —</option>${free.map(x=>`<option value="${x.id}"${x.id===pick?" selected":""}>${x.title}</option>`).join("")}</select>
+  <div class="summary ${block?"bad":""}" id="sum">${block||(b?`ยืม “${b.title}” กำหนดคืน ${fmt(Date.now()+LOAN*DAY)}`:"เลือกหนังสือ แล้วระบบจะแสดงวันกำหนดคืนที่นี่")}</div>
+  <button class="primary" id="go"${block||!b?" disabled":""}>ยืมหนังสือ</button></section>`);
+}
+
+function pgReturn(){
+  const l=loansOf(me);
+  return shell("return",`<div><h2>คืนหนังสือ</h2><p class="lead">แสดงเฉพาะเล่มที่คุณยืมอยู่</p></div>
+  <section><ul id="loans">${l.length?l.map(b=>{const d=Math.ceil((Date.now()-b.due)/DAY);
+  return `<li><div>${b.title}<small>${d>0?`<span class="bad">เกินกำหนด ${d} วัน</span>`:"คืนภายใน "+fmt(b.due)}</small></div><button class="ret" data-id="${b.id}">คืนเล่มนี้</button></li>`}).join(""):'<li><small>ไม่มีหนังสือที่ต้องคืน</small></li>'}</ul></section>`);
+}
+
+function pgHistory(){
+  const h=log.filter(x=>x.m===me).sort((a,b)=>b.t-a.t);
+  return shell("history",`<div><h2>ประวัติการยืม</h2><p class="lead">รายการล่าสุดอยู่ด้านบน</p></div>
+  <section><div style="overflow-x:auto"><table><thead><tr><th>วันที่</th><th>รายการ</th><th>หนังสือ</th></tr></thead><tbody>
+  ${h.length?h.map(x=>`<tr><td>${fmt(x.t)}</td><td><span class="tag ${x.k==="คืน"?"in":"out"}">${x.k}</span></td><td>${x.b}</td></tr>`).join(""):'<tr><td colspan="3">ยังไม่มีประวัติ</td></tr>'}
+  </tbody></table></div></section>`);
+}
+
+function render(){
+  const r=route();
+  if(!me&&r!=="login"&&r!=="register"){location.hash="login";return}
+  if(me&&(r==="login"||r==="register")){location.hash="home";return}
+  const root=document.getElementById("root");
+  root.innerHTML={login:pgLogin,register:pgRegister,home:pgHome,borrow:pgBorrow,return:pgReturn,history:pgHistory}[r]();
+  bind(r);
+}
+
+function bind(r){
+  const $=id=>document.getElementById(id);
+  if(r==="login"){
+    const mid=$("mid"),pin=$("pin"),go=$("enter"),msg=$("lmsg");
+    const check=()=>{
+      mid.value=mid.value.replace(/\D/g,"");pin.value=pin.value.replace(/\D/g,"");
+      const okId=!!members[mid.value];
+      if(mid.value.length===8&&!okId){msg.textContent="ไม่พบรหัสสมาชิกนี้ ตรวจสอบตัวเลขอีกครั้ง";msg.className="msg bad"}
+      else if(okId){msg.textContent="สมาชิก: "+members[mid.value];msg.className="msg ok"}
+      else{msg.textContent=mid.value?"กรอกอีก "+(8-mid.value.length)+" หลัก":"ตัวอย่าง: 65010001 / 1234";msg.className="msg"}
+      go.disabled=!(okId&&pin.value.length===4);
+    };
+    mid.oninput=pin.oninput=check;check();
+    go.onclick=()=>{
+      if(pin.value!==pins[mid.value]){msg.textContent="PIN ไม่ถูกต้อง ลองใหม่อีกครั้ง";msg.className="msg bad";return}
+      me=mid.value;prefill="";location.hash="home";
+    };
+    return;
+  }
+  if(r==="register"){
+    const n=$("rname"),id=$("rid"),p1=$("rp1"),p2=$("rp2"),go=$("reg"),msg=$("rmsg");
+    const check=()=>{
+      id.value=id.value.replace(/\D/g,"");p1.value=p1.value.replace(/\D/g,"");p2.value=p2.value.replace(/\D/g,"");
+      let t="",c="msg";
+      if(id.value.length===8&&members[id.value]){t="รหัสนี้สมัครไปแล้ว ไปเข้าสู่ระบบได้เลย";c="msg bad"}
+      else if(p2.value.length===4&&p1.value!==p2.value){t="PIN สองช่องไม่ตรงกัน";c="msg bad"}
+      else if(id.value&&id.value.length<8){t="กรอกอีก "+(8-id.value.length)+" หลัก"}
+      msg.textContent=t;msg.className=c;
+      go.disabled=!(n.value.trim().length>=2&&id.value.length===8&&!members[id.value]&&p1.value.length===4&&p1.value===p2.value);
+    };
+    n.oninput=id.oninput=p1.oninput=p2.oninput=check;
+    go.onclick=()=>{if(go.disabled)return;const k=id.value;members[k]=n.value.trim();pins[k]=p1.value;prefill=k;toast("สมัครสมาชิกสำเร็จ เข้าสู่ระบบได้เลย");location.hash="login"};
+    return;
+  }
+  $("logout").onclick=()=>{me=null;q="";pick="";onlyFree=false;location.hash="login"};
+  if(r==="home"){
+    $("q").oninput=e=>{q=e.target.value;$("res").innerHTML=resList(books.filter(b=>(!onlyFree||!b.by)&&(b.title+b.au).toLowerCase().includes(q.toLowerCase())))};
+    $("free").onchange=e=>{onlyFree=e.target.checked;render();$("free").focus()};
+  }
+  if(r==="borrow"){
+    if($("book"))$("book").onchange=e=>{pick=e.target.value;render();$("book").focus()};
+    $("go").onclick=()=>{
+      const b=books.find(x=>x.id===pick);if(!b||b.by||borrowState())return;
+      b.by=me;b.due=Date.now()+LOAN*DAY;log.push({m:me,t:Date.now(),k:"ยืม",b:b.title});
+      pick="";toast("ยืมแล้ว: "+b.title+" กำหนดคืน "+fmt(b.due));render();
+    };
+  }
+  if(r==="return"){
+    $("loans").onclick=e=>{
+      const id=e.target.dataset&&e.target.dataset.id;if(!id)return;
+      const b=books.find(x=>x.id===id);if(!b||b.by!==me)return;
+      b.by=null;b.due=null;log.push({m:me,t:Date.now(),k:"คืน",b:b.title});
+      toast("คืนแล้ว: "+b.title);render();
+    };
+  }
+}
+window.addEventListener("hashchange",render);
+render();
+</script>
+</body>
+</html>
